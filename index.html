@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Faz Store — Toko Aplikasi Premium Murah, Aman & Bergaransi</title>
+  <meta name="description" content="Faz Store — Langganan aplikasi premium Netflix, Spotify, YouTube Premium, Canva Pro, CapCut Pro, ChatGPT Plus & lainnya. Proses cepat via WhatsApp." />
+  <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='32' fill='%23ffffff'%3EF%3C/text%3E%3C/svg%3E" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+  <!-- Firebase v10 Compat SDK (Realtime Database) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <style>
+    :root {
+      --accent: #38bdf8;
+      --accent-2: #8b5cf6;
+      --bg-base: #050816;
+      --bg-card: rgba(15, 23, 42, 0.72);
+      --border-soft: rgba(148, 163, 184, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-base);
+      color: #f8fafc;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% -10%, rgba(56, 189, 248, 0.16), transparent 60%),
+        radial-gradient(ellipse 70% 45% at 85% 10%, rgba(139, 92, 246, 0.16), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 50% 100%, rgba(14, 165, 233, 0.08), transparent 60%),
+        var(--bg-base);
+    }
+
+    #particle-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .content-layer {
+      position: relative;
+      z-index: 1;
+    }
+
+    .glass {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-soft);
+    }
+
+    .glass-strong {
+      background: rgba(8, 13, 30, 0.88);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, var(--accent) 0%, #c4b5fd 55%, var(--accent-2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+      box-shadow: 0 8px 28px -8px color-mix(in srgb, var(--accent) 55%, transparent);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, filter 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+      box-shadow: 0 12px 32px -6px color-mix(in srgb, var(--accent) 65%, transparent);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .app-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+      cursor: pointer;
+    }
+
+    .app-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(56, 189, 248, 0.18), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    .app-card:hover::before { opacity: 1; }
+
+    .app-card:hover {
+      transform: translateY(-6px) scale(1.015);
+      border-color: color-mix(in srgb, var(--card-accent, var(--accent)) 65%, transparent);
+      box-shadow: 0 18px 40px -15px color-mix(in srgb, var(--card-accent, var(--accent)) 45%, transparent);
+    }
+
+    .app-card:active { transform: scale(0.96); }
+
+    .app-card img {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .app-card:hover img { transform: scale(1.07); }
+
+    .ripple-effect {
+      position: absolute;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.25);
+      transform: scale(0);
+      animation: rippleAnim 0.55s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes rippleAnim {
+      to { transform: scale(3.5); opacity: 0; }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #order-modal {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    #order-modal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #order-modal .modal-panel {
+      transform: translateY(28px) scale(0.96);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #order-modal.open .modal-panel {
+      transform: translateY(0) scale(1);
+    }
+
+    .variant-item {
+      transition: transform 0.18s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .variant-item:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+      background-color: rgba(56, 189, 248, 0.08);
+    }
+
+    .variant-item.selected {
+      border-color: var(--accent);
+      background-color: color-mix(in srgb, var(--accent) 16%, rgba(15, 23, 42, 0.85));
+      box-shadow: 0 0 0 1px var(--accent), 0 8px 20px -8px color-mix(in srgb, var(--accent) 50%, transparent);
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.45); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.65); }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes tickerMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .ticker-track {
+      display: inline-flex;
+      white-space: nowrap;
+      animation: tickerMove 28s linear infinite;
+    }
+    .ticker-track:hover { animation-play-state: paused; }
+
+    #toast-container {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      animation: toastIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(24px) scale(0.95); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    @keyframes softPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+      50% { box-shadow: 0 0 0 14px rgba(34, 197, 94, 0); }
+    }
+    .wa-float { animation: softPulse 2.4s ease-in-out infinite; }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500/30 selection:text-white">
+
+  <canvas id="particle-canvas"></canvas>
+  <div id="toast-container"></div>
+
+  <div class="content-layer flex flex-col min-h-screen">
+
+    <!-- Announcement Banner -->
+    <div id="announcement-bar" class="hidden bg-gradient-to-r from-sky-600/90 via-indigo-600/90 to-violet-600/90 text-white text-xs sm:text-sm font-medium overflow-hidden border-b border-white/10">
+      <div class="py-2 flex items-center gap-2 overflow-hidden">
+        <div class="ticker-track" id="announcement-text">
+          <span></span>
+          <span class="mx-12 opacity-60">•</span>
+          <span></span>
+          <span class="mx-12 opacity-60">•</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navbar -->
+    <header class="sticky top-0 z-40 glass-strong border-x-0 border-t-0">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <a href="#top" class="flex items-center gap-3 shrink-0 group">
+          <div id="brand-logo-wrap" class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-violet-500 flex items-center justify-center shadow-lg shadow-sky-500/20 overflow-hidden transition-transform group-hover:scale-105">
+            <span class="font-black text-white text-lg">F</span>
+          </div>
+          <div class="leading-tight">
+            <div id="nav-store-name" class="font-extrabold text-base sm:text-lg tracking-tight text-white">Faz Store</div>
+            <div id="nav-store-hours" class="text-[11px] text-slate-400 hidden sm:block">Buka 24 Jam • Full Garansi</div>
+          </div>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-1 text-sm font-medium text-slate-300">
+          <a href="#katalog" class="px-3.5 py-2 rounded-lg hover:bg-white/5 hover:text-white transition">Daftar Aplikasi</a>
+          <a href="#cara-order" class="px-3.5 py-2 rounded-lg hover:bg-white/5 hover:text-white transition">Cara Order</a>
+          <a href="#faq" class="px-3.5 py-2 rounded-lg hover:bg-white/5 hover:text-white transition">FAQ</a>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <div id="sync-badge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800/80 border border-slate-700/80 text-slate-300">
+            <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="sync-label">Memuat...</span>
+          </div>
+          <button id="btn-cs-wa" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition active:scale-95 shadow-lg shadow-emerald-500/20">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Chat CS</span>
+          </button>
+          <button id="btn-mobile-menu" type="button" class="md:hidden p-2 rounded-xl bg-white/5 border border-white/10 text-slate-200 hover:bg-white/10 transition" aria-label="Menu">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobile-menu" class="hidden md:hidden border-t border-white/10 px-4 py-3 space-y-1 bg-slate-950/95">
+        <a href="#katalog" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/5">Daftar Aplikasi</a>
+        <a href="#cara-order" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/5">Cara Order</a>
+        <a href="#faq" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/5">FAQ</a>
+        <div class="pt-2 border-t border-white/10 flex items-center gap-2 px-3 text-xs text-slate-400">
+          <span id="sync-dot-mobile" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="sync-label-mobile">Memuat status...</span>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+
+      <!-- Hero Section -->
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-8 sm:pt-16 sm:pb-12">
+        <div class="text-center max-w-3xl mx-auto reveal">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass text-xs font-semibold text-sky-300 mb-5">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-sky-400"></span>
+            </span>
+            <span id="hero-tagline">Aplikasi Premium Murah, Legal & Full Garansi</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.12] mb-4">
+            <span id="hero-title" class="gradient-text">Langganan App Premium</span>
+          </h1>
+          <p id="hero-subtitle" class="text-sm sm:text-base lg:text-lg text-slate-300/90 leading-relaxed mb-7 max-w-2xl mx-auto">
+            Netflix, Spotify, YouTube Premium, Canva Pro, CapCut Pro, ChatGPT Plus & lainnya. Proses kilat langsung order via WhatsApp.
+          </p>
+
+          <div class="flex flex-wrap items-center justify-center gap-3 mb-9">
+            <a href="#katalog" class="btn-primary inline-flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-sm sm:text-base">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+              Lihat Harga Aplikasi
+            </a>
+            <a href="#cara-order" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm sm:text-base glass text-slate-200 hover:bg-white/10 transition active:scale-95">
+              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+              Cara Order & Garansi
+            </a>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-4 max-w-xl mx-auto">
+            <div class="glass rounded-2xl p-3 sm:p-4 text-center">
+              <div id="stat-apps" class="text-lg sm:text-2xl font-black text-white">0</div>
+              <div class="text-[11px] sm:text-xs text-slate-400 mt-0.5">Aplikasi Aktif</div>
+            </div>
+            <div class="glass rounded-2xl p-3 sm:p-4 text-center">
+              <div id="stat-variants" class="text-lg sm:text-2xl font-black text-white">0</div>
+              <div class="text-[11px] sm:text-xs text-slate-400 mt-0.5">Pilihan Paket</div>
+            </div>
+            <div class="glass rounded-2xl p-3 sm:p-4 text-center">
+              <div class="text-lg sm:text-2xl font-black text-emerald-400">100%</div>
+              <div class="text-[11px] sm:text-xs text-slate-400 mt-0.5">Full Garansi</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Catalog Section -->
+      <section id="katalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+        <div class="glass rounded-2xl p-3.5 sm:p-4 mb-6 sm:mb-8 flex flex-col lg:flex-row gap-3 lg:items-center lg:justify-between reveal">
+          <div id="category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 lg:pb-0"></div>
+
+          <div class="relative w-full lg:w-72 shrink-0">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Cari Netflix, Canva, Spotify..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/70 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 transition"
+            />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between mb-4 sm:mb-6">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Katalog Aplikasi Premium</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Klik icon aplikasi untuk melihat pilihan paket & langsung order via WhatsApp</p>
+          </div>
+          <span id="result-count" class="text-xs font-semibold text-slate-400 bg-white/5 px-3 py-1 rounded-full border border-white/10">0 app</span>
+        </div>
+
+        <div id="apps-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-5"></div>
+
+        <div id="empty-state" class="hidden text-center py-16 glass rounded-3xl mt-4">
+          <div class="w-16 h-16 rounded-2xl bg-slate-800/80 mx-auto flex items-center justify-center mb-4 text-slate-400">
+            <i data-lucide="search-x" class="w-8 h-8"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-1">Aplikasi tidak ditemukan</h3>
+          <p class="text-sm text-slate-400 mb-5">Coba kata kunci lain atau pilih kategori Semua.</p>
+          <button id="btn-reset-filter" type="button" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-semibold text-white transition">
+            Tampilkan Semua Aplikasi
+          </button>
+        </div>
+      </section>
+
+      <!-- How to Order -->
+      <section id="cara-order" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+        <div class="text-center mb-8 reveal">
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Cara Order Aplikasi Premium</h2>
+          <p class="text-sm text-slate-400 mt-1.5">Cukup 3 langkah cepat, akun langsung aktif & bergaransi</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+          <div class="glass rounded-2xl p-6 reveal">
+            <div class="w-12 h-12 rounded-2xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 font-black text-lg mb-4">1</div>
+            <h3 class="font-bold text-white text-base mb-1.5">Pilih Aplikasi & Paket</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Klik aplikasi yang diinginkan, lalu pilih durasi & tipe akun (Private / Sharing / Invite).</p>
+          </div>
+          <div class="glass rounded-2xl p-6 reveal">
+            <div class="w-12 h-12 rounded-2xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-400 font-black text-lg mb-4">2</div>
+            <h3 class="font-bold text-white text-base mb-1.5">Isi Email & Perangkat</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Masukkan email (untuk paket Invite), perangkat yang dipakai, serta pilih metode pembayaran.</p>
+          </div>
+          <div class="glass rounded-2xl p-6 reveal">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-black text-lg mb-4">3</div>
+            <h3 class="font-bold text-white text-base mb-1.5">Checkout via WhatsApp</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Klik tombol Order via WhatsApp, detail pesanan otomatis terisi. Admin kirim akses secepatnya!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section id="faq" class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        <div class="text-center mb-7 reveal">
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Pertanyaan Umum</h2>
+        </div>
+
+        <div class="space-y-3 reveal" id="faq-list">
+          <div class="glass rounded-2xl overflow-hidden">
+            <button type="button" class="faq-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-base text-white hover:bg-white/5 transition">
+              <span>Apa bedanya akun Sharing dan Private?</span>
+              <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200"></i>
+            </button>
+            <div class="faq-body hidden px-5 pb-4 text-sm text-slate-400 leading-relaxed">
+              Akun <strong>Sharing</strong> digunakan bersama beberapa pembeli sesuai batas profil (lebih hemat). Akun <strong>Private</strong> khusus 1 pembeli saja, bebas ganti PIN/profil dan lebih nyaman.
+            </div>
+          </div>
+
+          <div class="glass rounded-2xl overflow-hidden">
+            <button type="button" class="faq-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-base text-white hover:bg-white/5 transition">
+              <span>Apakah semua pembelian bergaransi?</span>
+              <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200"></i>
+            </button>
+            <div class="faq-body hidden px-5 pb-4 text-sm text-slate-400 leading-relaxed">
+              Ya, seluruh paket bergaransi sesuai durasi pembelian selama mengikuti aturan pemakaian (tidak mengubah password/data akun pada paket Sharing).
+            </div>
+          </div>
+
+          <div class="glass rounded-2xl overflow-hidden">
+            <button type="button" class="faq-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-base text-white hover:bg-white/5 transition">
+              <span>Berapa lama akun dikirim setelah bayar?</span>
+              <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200"></i>
+            </button>
+            <div class="faq-body hidden px-5 pb-4 text-sm text-slate-400 leading-relaxed">
+              Rata-rata hanya 1–10 menit saat admin online. Jika sedang antre ramai, maksimal diproses 1x24 jam.
+            </div>
+          </div>
+
+          <div class="glass rounded-2xl overflow-hidden">
+            <button type="button" class="faq-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-base text-white hover:bg-white/5 transition">
+              <span>Metode pembayaran apa saja yang diterima?</span>
+              <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200"></i>
+            </button>
+            <div class="faq-body hidden px-5 pb-4 text-sm text-slate-400 leading-relaxed" id="faq-payments">
+              Kami menerima QRIS, GoPay, DANA, dan SeaBank.
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 bg-slate-950/70 backdrop-blur-lg mt-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="text-center sm:text-left">
+          <div id="footer-brand" class="font-extrabold text-white text-base">Faz Store</div>
+          <p id="footer-text" class="text-xs text-slate-400 mt-1">© 2026 Faz Store. Toko Aplikasi Premium Terpercaya.</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <a id="link-instagram" href="#" target="_blank" rel="noopener noreferrer" class="hidden w-9 h-9 rounded-xl glass items-center justify-center text-slate-300 hover:text-pink-400 transition" aria-label="Instagram">
+            <i data-lucide="instagram" class="w-4 h-4"></i>
+          </a>
+          <a id="link-tiktok" href="#" target="_blank" rel="noopener noreferrer" class="hidden w-9 h-9 rounded-xl glass items-center justify-center text-slate-300 hover:text-white transition" aria-label="TikTok">
+            <i data-lucide="music-2" class="w-4 h-4"></i>
+          </a>
+          <button id="btn-footer-wa" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl glass text-xs font-semibold text-emerald-400 hover:bg-emerald-500/10 transition">
+            <i data-lucide="phone" class="w-3.5 h-3.5"></i>
+            <span id="footer-wa-text">0812-8857-1309</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Floating WhatsApp Button -->
+  <button
+    id="floating-wa"
+    type="button"
+    aria-label="Hubungi WhatsApp"
+    class="wa-float fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center shadow-2xl transition-transform hover:scale-110 active:scale-95"
+  >
+    <i data-lucide="message-circle" class="w-7 h-7"></i>
+  </button>
+
+  <!-- Order Modal / Popup -->
+  <div id="order-modal" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modal-app-title">
+    <div class="modal-panel glass-strong w-full sm:max-w-2xl max-h-[92vh] sm:max-h-[88vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl border-slate-700/60">
+      <!-- Header -->
+      <div class="p-4 sm:p-5 border-b border-white/10 flex items-center gap-3.5 shrink-0 bg-slate-900/60">
+        <div id="modal-app-icon" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden shrink-0 border border-white/15 bg-slate-800 flex items-center justify-center"></div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 id="modal-app-title" class="text-lg sm:text-xl font-extrabold text-white truncate">Nama Aplikasi</h3>
+            <span id="modal-app-badge" class="hidden px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-rose-500 text-white"></span>
+          </div>
+          <p id="modal-app-provider" class="text-xs text-slate-400 mt-0.5">Provider</p>
+        </div>
+        <button id="btn-close-modal" type="button" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 flex items-center justify-center transition shrink-0" aria-label="Tutup popup">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+        <p id="modal-app-desc" class="text-xs sm:text-sm text-slate-300 bg-sky-500/10 border border-sky-500/20 rounded-xl px-3.5 py-2.5 leading-relaxed"></p>
+
+        <!-- Step 1: Variants -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <label class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
+              <span class="w-5 h-5 rounded-md bg-sky-500/20 text-sky-400 flex items-center justify-center text-xs font-black">1</span>
+              Pilih Paket & Durasi
+            </label>
+            <span id="modal-variant-count" class="text-[11px] text-slate-400">0 paket</span>
+          </div>
+          <div id="modal-variants-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <!-- Step 2: Account & Device Info -->
+        <div class="pt-1">
+          <label class="text-xs sm:text-sm font-bold text-white flex items-center gap-2 mb-2.5">
+            <span class="w-5 h-5 rounded-md bg-violet-500/20 text-violet-400 flex items-center justify-center text-xs font-black">2</span>
+            Detail Pesanan (Opsional, bisa di WA)
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label id="label-account-input" for="input-account" class="block text-[11px] font-medium text-slate-400 mb-1">Email Akun / No. HP</label>
+              <input id="input-account" type="text" placeholder="Contoh: kamu@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 transition" />
+            </div>
+            <div id="wrap-extra-input">
+              <label id="label-extra-input" for="input-extra" class="block text-[11px] font-medium text-slate-400 mb-1">Perangkat (Device)</label>
+              <input id="input-extra" type="text" placeholder="Android / iPhone / Laptop / TV" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 transition" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="input-note" class="block text-[11px] font-medium text-slate-400 mb-1">Catatan Tambahan (Opsional)</label>
+              <input id="input-note" type="text" placeholder="Contoh: Akun dari admin / invite ke email di atas" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 transition" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Payment -->
+        <div>
+          <label class="text-xs sm:text-sm font-bold text-white flex items-center gap-2 mb-2.5">
+            <span class="w-5 h-5 rounded-md bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-black">3</span>
+            Metode Pembayaran
+          </label>
+          <div id="modal-payments-grid" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Sticky Order Footer -->
+      <div class="p-4 sm:p-5 border-t border-white/10 bg-slate-900/90 shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="text-[11px] text-slate-400 truncate" id="selected-variant-name">Belum ada paket dipilih</div>
+          <div class="text-xl font-black text-white" id="selected-variant-price">Rp 0</div>
+        </div>
+        <button id="btn-order-wa" type="button" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl font-extrabold text-sm bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition active:scale-95 shadow-lg shadow-emerald-500/25">
+          <i data-lucide="message-circle" class="w-5 h-5"></i>
+          Order via WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       KONFIGURASI FIREBASE — TEMPEL CONFIG FIREBASE KAMU DI SINI
+       Harus sama persis dengan admin.html
+       ===================================================================== */
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBX9IuqaaajV2nwJejM1saOTs3UxBRZ6Ak",
+      authDomain: "faz-store-app.firebaseapp.com",
+      databaseURL: "https://faz-store-app-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "faz-store-app",
+      storageBucket: "faz-store-app.firebasestorage.app",
+      messagingSenderId: "541906150410",
+      appId: "1:541906150410:web:f3224fae71da9ebc942bf3"
+    };
+
+    const STORAGE_KEY_CONFIG = 'fazstore_firebase_config';
+    const STORAGE_KEY_DATA = 'fazstore_apps_data_v1';
+    const DB_ROOT = 'fazstore';
+
+    function getDefaultData() {
+      return {
+        settings: {
+          storeName: 'Faz Store',
+          tagline: 'Aplikasi Premium Murah, Legal & Full Garansi',
+          whatsapp: '6281288571309',
+          faviconUrl: '',
+          logoUrl: '',
+          heroTitle: 'Langganan App Premium',
+          heroSubtitle: 'Netflix, Spotify, YouTube Premium, Canva Pro, CapCut Pro, ChatGPT Plus & lainnya. Proses kilat langsung order via WhatsApp.',
+          announcement: 'PROMO HARI INI: Paket Netflix Private & Canva Pro 1 Tahun harga spesial + Full Garansi!',
+          showAnnouncement: true,
+          footerText: '© 2026 Faz Store. Toko Aplikasi Premium Terpercaya.',
+          accentColor: '#38bdf8',
+          secondaryColor: '#8b5cf6',
+          operatingHours: 'Buka 24 Jam • Full Garansi',
+          instagramUrl: '',
+          tiktokUrl: '',
+          paymentMethods: ['QRIS', 'GoPay', 'DANA', 'SeaBank']
+        },
+        categories: [
+          { id: 'cat-streaming', name: 'Streaming', order: 1 },
+          { id: 'cat-music', name: 'Musik & Video', order: 2 },
+          { id: 'cat-design', name: 'Desain & Editing', order: 3 },
+          { id: 'cat-ai', name: 'AI & Produktivitas', order: 4 }
+        ],
+        products: {
+          netflix: {
+            id: 'netflix',
+            name: 'Netflix Premium',
+            provider: 'Netflix 4K UHD',
+            category: 'Streaming',
+            badge: 'HOT',
+            active: true,
+            order: 1,
+            iconUrl: '',
+            accent: '#e50914',
+            accountLabel: 'Email / No. WA Pembeli',
+            extraLabel: 'Perangkat (HP/TV/Laptop)',
+            hasExtra: true,
+            description: 'Kualitas Ultra HD 4K, anti-hold, support HP, Laptop & Smart TV. Full garansi sesuai masa aktif.',
+            variants: {
+              v1: { id: 'v1', name: '1 Bulan Sharing 1P2U', price: 25000, originalPrice: 35000, label: 'HEMAT', available: true, order: 1 },
+              v2: { id: 'v2', name: '1 Bulan Sharing 1P1U', price: 35000, originalPrice: 45000, label: 'POPULER', available: true, order: 2 },
+              v3: { id: 'v3', name: '1 Bulan Semi Private', price: 55000, originalPrice: 70000, label: '', available: true, order: 3 },
+              v4: { id: 'v4', name: '1 Bulan Private (5 Profil)', price: 115000, originalPrice: 150000, label: 'PRIVATE', available: true, order: 4 }
+            }
+          },
+          spotify: {
+            id: 'spotify',
+            name: 'Spotify Premium',
+            provider: 'Spotify AB',
+            category: 'Musik & Video',
+            badge: 'BEST',
+            active: true,
+            order: 2,
+            iconUrl: '',
+            accent: '#1db954',
+            accountLabel: 'Email Akun Spotify',
+            extraLabel: 'Tipe (Invite / Akun Baru)',
+            hasExtra: true,
+            description: 'Bebas iklan, download lagu offline, audio kualitas tinggi. Bisa pakai akun sendiri (Invite).',
+            variants: {
+              v1: { id: 'v1', name: '1 Bulan Individual', price: 20000, originalPrice: 30000, label: 'HEMAT', available: true, order: 1 },
+              v2: { id: 'v2', name: '3 Bulan Individual', price: 52000, originalPrice: 75000, label: 'POPULER', available: true, order: 2 },
+              v3: { id: 'v3', name: '6 Bulan Family Plan', price: 95000, originalPrice: 125000, label: '', available: true, order: 3 },
+              v4: { id: 'v4', name: '1 Tahun Full Garansi', price: 175000, originalPrice: 240000, label: 'BEST', available: true, order: 4 }
+            }
+          },
+          youtube: {
+            id: 'youtube',
+            name: 'YouTube Premium',
+            provider: 'Google LLC',
+            category: 'Musik & Video',
+            badge: 'PROMO',
+            active: true,
+            order: 3,
+            iconUrl: '',
+            accent: '#ff0033',
+            accountLabel: 'Email Google / Gmail',
+            extraLabel: 'Keterangan',
+            hasExtra: false,
+            description: 'Tanpa iklan di YouTube & YouTube Music, bisa putar di latar belakang & download offline.',
+            variants: {
+              v1: { id: 'v1', name: '1 Bulan Invite', price: 15000, originalPrice: 25000, label: 'PROMO', available: true, order: 1 },
+              v2: { id: 'v2', name: '3 Bulan Invite', price: 39000, originalPrice: 60000, label: 'POPULER', available: true, order: 2 },
+              v3: { id: 'v3', name: '6 Bulan Full Garansi', price: 75000, originalPrice: 110000, label: '', available: true, order: 3 },
+              v4: { id: 'v4', name: '1 Tahun Individual', price: 135000, originalPrice: 199000, label: 'HEMAT', available: true, order: 4 }
+            }
+          },
+          canva: {
+            id: 'canva',
+            name: 'Canva Pro',
+            provider: 'Canva Pty Ltd',
+            category: 'Desain & Editing',
+            badge: 'HOT',
+            active: true,
+            order: 4,
+            iconUrl: '',
+            accent: '#00c4cc',
+            accountLabel: 'Email Akun Canva',
+            extraLabel: 'Invite Team / Edu',
+            hasExtra: false,
+            description: 'Akses jutaan template premium, hapus background 1 klik, Magic Resize & Brand Kit. Via Invite email sendiri.',
+            variants: {
+              v1: { id: 'v1', name: '1 Bulan Invite Team', price: 10000, originalPrice: 20000, label: 'HEMAT', available: true, order: 1 },
+              v2: { id: 'v2', name: '3 Bulan Invite Team', price: 22000, originalPrice: 40000, label: '', available: true, order: 2 },
+              v3: { id: 'v3', name: '6 Bulan Full Garansi', price: 35000, originalPrice: 60000, label: 'POPULER', available: true, order: 3 },
+              v4: { id: 'v4', name: '1 Tahun Full Garansi', price: 55000, originalPrice: 95000, label: 'BEST', available: true, order: 4 }
+            }
+          },
+          capcut: {
+            id: 'capcut',
+            name: 'CapCut Pro',
+            provider: 'ByteDance',
+            category: 'Desain & Editing',
+            badge: 'NEW',
+            active: true,
+            order: 5,
+            iconUrl: '',
+            accent: '#6366f1',
+            accountLabel: 'Email Login (Opsional)',
+            extraLabel: 'Perangkat (HP / PC)',
+            hasExtra: true,
+            description: 'Unlock semua efek Pro, transisi, auto-caption, dan export tanpa watermark di HP & PC.',
+            variants: {
+              v1: { id: 'v1', name: '7 Hari Sharing', price: 12000, originalPrice: 0, label: '', available: true, order: 1 },
+              v2: { id: 'v2', name: '1 Bulan Sharing', price: 25000, originalPrice: 35000, label: 'HEMAT', available: true, order: 2 },
+              v3: { id: 'v3', name: '1 Bulan Private', price: 48000, originalPrice: 65000, label: 'PRIVATE', available: true, order: 3 },
+              v4: { id: 'v4', name: '6 Bulan Private', price: 245000, originalPrice: 320000, label: '', available: true, order: 4 }
+            }
+          },
+          chatgpt: {
+            id: 'chatgpt',
+            name: 'ChatGPT Plus',
+            provider: 'OpenAI',
+            category: 'AI & Produktivitas',
+            badge: 'HOT',
+            active: true,
+            order: 6,
+            iconUrl: '',
+            accent: '#10a37f',
+            accountLabel: 'Email (Jika Private)',
+            extraLabel: 'Sharing / Private',
+            hasExtra: true,
+            description: 'Akses model AI terbaru, riset cepat, analisis file PDF/gambar, dan respons prioritas tanpa antre.',
+            variants: {
+              v1: { id: 'v1', name: '1 Bulan Sharing', price: 45000, originalPrice: 65000, label: 'HEMAT', available: true, order: 1 },
+              v2: { id: 'v2', name: '1 Bulan Semi Private', price: 85000, originalPrice: 120000, label: 'POPULER', available: true, order: 2 },
+              v3: { id: 'v3', name: '1 Bulan Private', price: 285000, originalPrice: 330000, label: 'PRIVATE', available: true, order: 3 }
+            }
+          },
+          disney: {
+            id: 'disney',
+            name: 'Disney+ Hotstar',
+            provider: 'The Walt Disney Co.',
+            category: 'Streaming',
+            badge: '',
+            active: true,
+            order: 7,
+            iconUrl: '',
+            accent: '#2563eb',
+            accountLabel: 'No. HP Login (Opsional)',
+            extraLabel: 'Perangkat',
+            hasExtra: true,
+            description: 'Nonton film Marvel, Pixar, Disney, dan serial Asia kualitas HD/4K tanpa iklan.',
+            variants: {
+              v1: { id: 'v1', name: '1 Bulan Sharing', price: 25000, originalPrice: 39000, label: 'HEMAT', available: true, order: 1 },
+              v2: { id: 'v2', name: '1 Bulan Private', price: 65000, originalPrice: 89000, label: 'PRIVATE', available: true, order: 2 },
+              v3: { id: 'v3', name: '3 Bulan Private', price: 175000, originalPrice: 220000, label: '', available: true, order: 3 }
+            }
+          },
+          alight: {
+            id: 'alight',
+            name: 'Alight Motion Pro',
+            provider: 'Alight Creative',
+            category: 'Desain & Editing',
+            badge: '',
+            active: true,
+            order: 8,
+            iconUrl: '',
+            accent: '#14b8a6',
+            accountLabel: 'Email Login',
+            extraLabel: 'Android / iOS',
+            hasExtra: true,
+            description: 'Support import preset XML, export tanpa watermark, semua efek & font Pro terbuka.',
+            variants: {
+              v1: { id: 'v1', name: '1 Bulan Sharing', price: 10000, originalPrice: 0, label: '', available: true, order: 1 },
+              v2: { id: 'v2', name: '1 Tahun Sharing', price: 22000, originalPrice: 35000, label: 'HEMAT', available: true, order: 2 },
+              v3: { id: 'v3', name: '1 Tahun Private', price: 38000, originalPrice: 55000, label: 'POPULER', available: true, order: 3 }
+            }
+          }
+        }
+      };
+    }
+
+    let appData = getDefaultData();
+    let selectedCategory = 'ALL';
+    let searchQuery = '';
+    let activeProduct = null;
+    let selectedVariant = null;
+    let selectedPayment = '';
+    let isFirebaseConnected = false;
+
+    function formatRupiah(num) {
+      return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
+    }
+
+    function normalizeWA(number) {
+      let clean = String(number || '6281288571309').replace(/[^\d]/g, '');
+      if (clean.startsWith('0')) clean = '62' + clean.slice(1);
+      if (!clean.startsWith('62') && clean.length >= 9) clean = '62' + clean;
+      return clean || '6281288571309';
+    }
+
+    function formatWADisplay(number) {
+      const wa = normalizeWA(number);
+      const local = wa.startsWith('62') ? '0' + wa.slice(2) : wa;
+      return local.replace(/(\d{4})(\d{4})(\d+)/, '$1-$2-$3');
+    }
+
+    function safeGetStorage(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+    function safeSetStorage(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function getActiveConfig() {
+      const saved = safeGetStorage(STORAGE_KEY_CONFIG);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.apiKey && !String(parsed.apiKey).includes('GANTI_DENGAN')) return parsed;
+        } catch (e) {}
+      }
+      if (FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.includes('GANTI_DENGAN') && FIREBASE_CONFIG.databaseURL && !FIREBASE_CONFIG.databaseURL.includes('GANTI_DENGAN')) {
+        return FIREBASE_CONFIG;
+      }
+      return null;
+    }
+
+    function getInitials(name) {
+      const parts = String(name || 'A').trim().split(/\s+/);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return String(name || 'A').slice(0, 2).toUpperCase();
+    }
+
+    function renderAppArtwork(item, sizeClass = 'w-full h-full') {
+      if (item.iconUrl) {
+        return `<img src="${escapeHtml(item.iconUrl)}" alt="${escapeHtml(item.name)}" class="${sizeClass} object-cover" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                <div class="${sizeClass} hidden items-center justify-center font-black text-2xl sm:text-3xl text-white tracking-tight" style="background: linear-gradient(135deg, ${escapeHtml(item.accent || '#38bdf8')}, #0f172a);">${escapeHtml(getInitials(item.name))}</div>`;
+      }
+      return `<div class="${sizeClass} flex items-center justify-center font-black text-2xl sm:text-3xl text-white tracking-tight relative overflow-hidden" style="background: linear-gradient(135deg, ${escapeHtml(item.accent || '#38bdf8')} 0%, #0f172a 100%);">
+                <div class="absolute -top-6 -right-6 w-20 h-20 rounded-full bg-white/20 blur-xl"></div>
+                <span class="relative drop-shadow">${escapeHtml(getInitials(item.name))}</span>
+              </div>`;
+    }
+
+    function getBadgeStyle(badge) {
+      const b = String(badge || '').toUpperCase();
+      if (b === 'HOT') return 'bg-rose-500 text-white';
+      if (b === 'PROMO') return 'bg-amber-400 text-slate-950';
+      if (b === 'NEW') return 'bg-sky-400 text-slate-950';
+      if (b === 'BEST') return 'bg-emerald-400 text-slate-950';
+      return 'bg-violet-500 text-white';
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colorClass = type === 'success'
+        ? 'border-emerald-500/40 bg-slate-900/95 text-emerald-300'
+        : type === 'error'
+          ? 'border-rose-500/40 bg-slate-900/95 text-rose-300'
+          : 'border-sky-500/40 bg-slate-900/95 text-sky-200';
+      el.className = `toast glass px-4 py-3 rounded-xl border text-xs sm:text-sm font-semibold shadow-2xl flex items-center gap-2 ${colorClass}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(20px)';
+        el.style.transition = 'all 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+    }
+
+    function updateSyncStatus(connected, text) {
+      isFirebaseConnected = connected;
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-label');
+      const dotM = document.getElementById('sync-dot-mobile');
+      const labelM = document.getElementById('sync-label-mobile');
+      const cls = connected ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse' : 'w-2 h-2 rounded-full bg-amber-400';
+      if (dot) dot.className = cls;
+      if (dotM) dotM.className = cls;
+      if (label) label.textContent = text;
+      if (labelM) labelM.textContent = text;
+    }
+
+    function getProductsMap() {
+      return appData.products || appData.games || {};
+    }
+
+    function getProductsArray() {
+      const obj = getProductsMap();
+      return Object.keys(obj)
+        .map(k => ({ ...obj[k], id: obj[k].id || k }))
+        .filter(g => g.active !== false)
+        .sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999));
+    }
+
+    function getVariantsArray(item) {
+      const obj = (item && item.variants) || {};
+      return Object.keys(obj)
+        .map(k => ({ ...obj[k], id: obj[k].id || k }))
+        .sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999));
+    }
+
+    function applySettings() {
+      const s = appData.settings || {};
+      const storeName = s.storeName || 'Faz Store';
+
+      document.title = `${storeName} — ${s.tagline || 'Aplikasi Premium Bergaransi'}`;
+      document.getElementById('nav-store-name').textContent = storeName;
+      document.getElementById('nav-store-hours').textContent = s.operatingHours || 'Buka 24 Jam • Full Garansi';
+      document.getElementById('hero-tagline').textContent = s.tagline || 'Aplikasi Premium Murah, Legal & Full Garansi';
+      document.getElementById('hero-title').textContent = s.heroTitle || 'Langganan App Premium';
+      document.getElementById('hero-subtitle').textContent = s.heroSubtitle || 'Netflix, Spotify, YouTube Premium, Canva Pro, CapCut Pro, ChatGPT Plus & lainnya. Proses kilat langsung order via WhatsApp.';
+      document.getElementById('footer-brand').textContent = storeName;
+      document.getElementById('footer-text').textContent = s.footerText || `© 2026 ${storeName}. Toko Aplikasi Premium Terpercaya.`;
+      document.getElementById('footer-wa-text').textContent = formatWADisplay(s.whatsapp);
+
+      if (s.accentColor) document.documentElement.style.setProperty('--accent', s.accentColor);
+      if (s.secondaryColor) document.documentElement.style.setProperty('--accent-2', s.secondaryColor);
+
+      if (s.faviconUrl) {
+        const fav = document.getElementById('dynamic-favicon');
+        if (fav) fav.href = s.faviconUrl;
+      }
+
+      const logoWrap = document.getElementById('brand-logo-wrap');
+      if (s.logoUrl) {
+        logoWrap.innerHTML = `<img src="${escapeHtml(s.logoUrl)}" alt="${escapeHtml(storeName)}" class="w-full h-full object-cover" />`;
+      } else {
+        logoWrap.innerHTML = `<span class="font-black text-white text-lg">${escapeHtml(storeName.charAt(0).toUpperCase())}</span>`;
+      }
+
+      const bar = document.getElementById('announcement-bar');
+      const track = document.getElementById('announcement-text');
+      if (s.showAnnouncement && s.announcement && s.announcement.trim()) {
+        bar.classList.remove('hidden');
+        const txt = escapeHtml(s.announcement);
+        track.innerHTML = `<span>${txt}</span><span class="mx-12 opacity-60">•</span><span>${txt}</span><span class="mx-12 opacity-60">•</span><span>${txt}</span><span class="mx-12 opacity-60">•</span><span>${txt}</span><span class="mx-12 opacity-60">•</span>`;
+      } else {
+        bar.classList.add('hidden');
+      }
+
+      const ig = document.getElementById('link-instagram');
+      const tt = document.getElementById('link-tiktok');
+      if (s.instagramUrl) { ig.href = s.instagramUrl; ig.classList.remove('hidden'); ig.classList.add('flex'); }
+      else { ig.classList.add('hidden'); ig.classList.remove('flex'); }
+      if (s.tiktokUrl) { tt.href = s.tiktokUrl; tt.classList.remove('hidden'); tt.classList.add('flex'); }
+      else { tt.classList.add('hidden'); tt.classList.remove('flex'); }
+
+      const payments = Array.isArray(s.paymentMethods) ? s.paymentMethods : [];
+      if (payments.length) document.getElementById('faq-payments').textContent = `Kami menerima ${payments.join(', ')}.`;
+    }
+
+    function renderStats() {
+      const items = getProductsArray();
+      const totalVariants = items.reduce((acc, g) => acc + getVariantsArray(g).length, 0);
+      document.getElementById('stat-apps').textContent = items.length;
+      document.getElementById('stat-variants').textContent = totalVariants;
+    }
+
+    function renderCategories() {
+      const wrap = document.getElementById('category-pills');
+      const cats = Array.isArray(appData.categories)
+        ? [...appData.categories].sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999))
+        : [];
+      const allCats = [{ id: 'ALL', name: 'Semua' }, ...cats];
+
+      wrap.innerHTML = allCats.map(cat => {
+        const key = cat.id === 'ALL' ? 'ALL' : cat.name;
+        const active = selectedCategory === key;
+        return `<button
+          type="button"
+          data-cat="${escapeHtml(key)}"
+          class="cat-pill shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition active:scale-95 ${
+            active
+              ? 'bg-gradient-to-r from-sky-500 to-violet-500 text-white shadow-lg shadow-sky-500/20'
+              : 'bg-slate-800/70 text-slate-300 hover:bg-slate-700/80 hover:text-white border border-slate-700/50'
+          }"
+        >${escapeHtml(cat.name)}</button>`;
+      }).join('');
+
+      wrap.querySelectorAll('.cat-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedCategory = btn.dataset.cat;
+          renderCategories();
+          renderProducts();
+        });
+      });
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('apps-grid');
+      const empty = document.getElementById('empty-state');
+      const countEl = document.getElementById('result-count');
+
+      const q = searchQuery.trim().toLowerCase();
+      const items = getProductsArray().filter(item => {
+        const matchCat = selectedCategory === 'ALL' || item.category === selectedCategory;
+        const matchSearch = !q || item.name.toLowerCase().includes(q) || (item.provider || '').toLowerCase().includes(q) || (item.category || '').toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      countEl.textContent = `${items.length} aplikasi`;
+
+      if (items.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        refreshIcons();
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = items.map((item, idx) => {
+        const variants = getVariantsArray(item).filter(v => v.available !== false);
+        const minPrice = variants.length ? Math.min(...variants.map(v => Number(v.price) || 0)) : 0;
+        const badgeHtml = item.badge
+          ? `<span class="absolute top-2.5 right-2.5 z-10 px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider shadow-lg ${getBadgeStyle(item.badge)}">${escapeHtml(item.badge)}</span>`
+          : '';
+
+        return `<article
+          class="app-card glass rounded-2xl p-2.5 sm:p-3 flex flex-col reveal visible"
+          style="--card-accent: ${escapeHtml(item.accent || '#38bdf8')}; transition-delay: ${Math.min(idx * 30, 240)}ms;"
+          data-app-id="${escapeHtml(item.id)}"
+          role="button"
+          tabindex="0"
+          aria-label="Order ${escapeHtml(item.name)}"
+        >
+          <div class="relative aspect-square rounded-xl overflow-hidden bg-slate-900 mb-3 border border-white/10">
+            ${badgeHtml}
+            ${renderAppArtwork(item)}
+            <div class="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-slate-950/90 to-transparent pointer-events-none"></div>
+            <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-950/75 text-slate-200 border border-white/10 backdrop-blur-sm">
+              ${escapeHtml(item.category || 'App')}
+            </span>
+          </div>
+          <div class="px-0.5 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="font-bold text-sm sm:text-base text-white leading-snug line-clamp-1">${escapeHtml(item.name)}</h3>
+              <p class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(item.provider || 'Premium App')}</p>
+            </div>
+            <div class="mt-2.5 pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] text-slate-400 leading-none">Mulai dari</div>
+                <div class="text-xs sm:text-sm font-extrabold text-sky-400 truncate mt-0.5">${variants.length ? formatRupiah(minPrice) : 'Cek Paket'}</div>
+              </div>
+              <span class="w-7 h-7 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-slate-300 shrink-0">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </span>
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+
+      grid.querySelectorAll('.app-card').forEach(card => {
+        card.addEventListener('mousemove', e => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+          card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+        });
+
+        card.addEventListener('click', e => {
+          const rect = card.getBoundingClientRect();
+          const ripple = document.createElement('span');
+          const size = Math.max(rect.width, rect.height) * 0.6;
+          ripple.className = 'ripple-effect';
+          ripple.style.width = ripple.style.height = `${size}px`;
+          ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+          ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+          card.appendChild(ripple);
+          setTimeout(() => ripple.remove(), 580);
+          setTimeout(() => openOrderModal(card.dataset.appId), 80);
+        });
+
+        card.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openOrderModal(card.dataset.appId);
+          }
+        });
+      });
+
+      refreshIcons();
+    }
+
+    function openOrderModal(appId) {
+      const item = getProductsMap()[appId];
+      if (!item) return;
+      activeProduct = { ...item, id: appId };
+      selectedVariant = null;
+
+      const payments = (appData.settings && Array.isArray(appData.settings.paymentMethods))
+        ? appData.settings.paymentMethods
+        : ['QRIS', 'DANA'];
+      if (!selectedPayment || !payments.includes(selectedPayment)) {
+        selectedPayment = payments[0] || '';
+      }
+
+      document.getElementById('modal-app-icon').innerHTML = renderAppArtwork(activeProduct);
+      document.getElementById('modal-app-title').textContent = activeProduct.name;
+      document.getElementById('modal-app-provider').textContent = `${activeProduct.provider || 'Premium'} • ${activeProduct.category || 'App'}`;
+      document.getElementById('modal-app-desc').textContent = activeProduct.description || 'Pilih paket di bawah lalu klik Order via WhatsApp.';
+
+      const badge = document.getElementById('modal-app-badge');
+      if (activeProduct.badge) {
+        badge.textContent = activeProduct.badge;
+        badge.className = `px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${getBadgeStyle(activeProduct.badge)}`;
+      } else {
+        badge.className = 'hidden';
+      }
+
+      document.getElementById('label-account-input').textContent = activeProduct.accountLabel || 'Email Akun / No. HP';
+      const wrapExtra = document.getElementById('wrap-extra-input');
+      if (activeProduct.hasExtra !== false && activeProduct.extraLabel) {
+        wrapExtra.classList.remove('hidden');
+        document.getElementById('label-extra-input').textContent = activeProduct.extraLabel || 'Perangkat';
+      } else {
+        wrapExtra.classList.add('hidden');
+        document.getElementById('input-extra').value = '';
+      }
+
+      renderModalVariants();
+      renderModalPayments();
+      updateSelectedSummary();
+
+      document.getElementById('order-modal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+      refreshIcons();
+    }
+
+    function closeOrderModal() {
+      document.getElementById('order-modal').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function renderModalVariants() {
+      const wrap = document.getElementById('modal-variants-grid');
+      const variants = getVariantsArray(activeProduct);
+      document.getElementById('modal-variant-count').textContent = `${variants.length} paket`;
+
+      if (variants.length === 0) {
+        wrap.innerHTML = `<div class="col-span-full text-center py-6 text-sm text-slate-400 bg-slate-900/50 rounded-xl border border-white/10">Belum ada paket harga untuk aplikasi ini.</div>`;
+        return;
+      }
+
+      const firstAvail = variants.find(v => v.available !== false);
+      if (!selectedVariant && firstAvail) selectedVariant = firstAvail;
+
+      wrap.innerHTML = variants.map(v => {
+        const isAvail = v.available !== false;
+        const isSelected = selectedVariant && selectedVariant.id === v.id;
+        const orig = Number(v.originalPrice) || 0;
+        const price = Number(v.price) || 0;
+        const discountPct = orig > price ? Math.round(((orig - price) / orig) * 100) : 0;
+
+        return `<button
+          type="button"
+          data-vid="${escapeHtml(v.id)}"
+          ${!isAvail ? 'disabled' : ''}
+          class="variant-item text-left rounded-xl p-3 border relative overflow-hidden ${
+            !isAvail
+              ? 'border-slate-800 bg-slate-900/40 opacity-50 cursor-not-allowed'
+              : isSelected
+                ? 'selected cursor-pointer'
+                : 'border-slate-700/70 bg-slate-900/70 cursor-pointer'
+          }"
+        >
+          ${v.label ? `<span class="inline-block mb-1.5 px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30">${escapeHtml(v.label)}</span>` : ''}
+          ${discountPct > 0 ? `<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-rose-500/90 text-white">-${discountPct}%</span>` : ''}
+          <div class="font-bold text-xs sm:text-sm text-white leading-snug pr-6">${escapeHtml(v.name)}</div>
+          <div class="mt-1.5 flex items-baseline gap-1.5 flex-wrap">
+            <span class="text-xs sm:text-sm font-extrabold text-sky-400">${formatRupiah(price)}</span>
+            ${orig > price ? `<span class="text-[10px] text-slate-500 line-through">${formatRupiah(orig)}</span>` : ''}
+          </div>
+          ${!isAvail ? `<div class="text-[10px] text-rose-400 font-semibold mt-1">Stok Habis</div>` : ''}
+        </button>`;
+      }).join('');
+
+      wrap.querySelectorAll('.variant-item:not([disabled])').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const v = variants.find(item => item.id === btn.dataset.vid);
+          if (v) {
+            selectedVariant = v;
+            renderModalVariants();
+            updateSelectedSummary();
+          }
+        });
+      });
+    }
+
+    function renderModalPayments() {
+      const wrap = document.getElementById('modal-payments-grid');
+      const payments = (appData.settings && Array.isArray(appData.settings.paymentMethods))
+        ? appData.settings.paymentMethods
+        : ['QRIS', 'GoPay', 'DANA', 'SeaBank'];
+
+      wrap.innerHTML = payments.map(p => {
+        const active = selectedPayment === p;
+        return `<button
+          type="button"
+          data-pay="${escapeHtml(p)}"
+          class="pay-pill px-3 py-1.5 rounded-lg text-xs font-semibold border transition active:scale-95 ${
+            active
+              ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
+              : 'bg-slate-900/70 border-slate-700/70 text-slate-300 hover:border-slate-500'
+          }"
+        >${escapeHtml(p)}</button>`;
+      }).join('');
+
+      wrap.querySelectorAll('.pay-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedPayment = btn.dataset.pay;
+          renderModalPayments();
+        });
+      });
+    }
+
+    function updateSelectedSummary() {
+      const nameEl = document.getElementById('selected-variant-name');
+      const priceEl = document.getElementById('selected-variant-price');
+      if (selectedVariant) {
+        nameEl.textContent = `${activeProduct.name} — ${selectedVariant.name}`;
+        priceEl.textContent = formatRupiah(selectedVariant.price);
+      } else {
+        nameEl.textContent = 'Belum ada paket dipilih';
+        priceEl.textContent = 'Rp 0';
+      }
+    }
+
+    function orderViaWhatsApp() {
+      if (!activeProduct || !selectedVariant) {
+        showToast('Pilih paket harga terlebih dahulu!', 'error');
+        return;
+      }
+      const wa = normalizeWA((appData.settings && appData.settings.whatsapp) || '6281288571309');
+      const storeName = (appData.settings && appData.settings.storeName) || 'Faz Store';
+      const account = document.getElementById('input-account').value.trim();
+      const extra = document.getElementById('input-extra').value.trim();
+      const note = document.getElementById('input-note').value.trim();
+
+      let lines = [
+        `Halo *${storeName}*, saya mau order aplikasi premium:`,
+        ``,
+        `• *Aplikasi:* ${activeProduct.name}`,
+        `• *Paket:* ${selectedVariant.name}`,
+        `• *Harga:* ${formatRupiah(selectedVariant.price)}`
+      ];
+
+      if (account) lines.push(`• *${activeProduct.accountLabel || 'Email/Akun'}:* ${account}`);
+      if (extra) lines.push(`• *${activeProduct.extraLabel || 'Perangkat'}:* ${extra}`);
+      if (note) lines.push(`• *Catatan:* ${note}`);
+      if (selectedPayment) lines.push(`• *Pembayaran:* ${selectedPayment}`);
+      lines.push(``);
+      lines.push(`Mohon diproses ya kak, terima kasih!`);
+
+      window.open(`https://wa.me/${wa}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer');
+      showToast('Membuka WhatsApp...', 'success');
+    }
+
+    function openGeneralWA() {
+      const wa = normalizeWA((appData.settings && appData.settings.whatsapp) || '6281288571309');
+      const storeName = (appData.settings && appData.settings.storeName) || 'Faz Store';
+      const msg = `Halo *${storeName}*, saya ingin tanya stok & harga aplikasi premium.`;
+      window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function renderAll() {
+      applySettings();
+      renderStats();
+      renderCategories();
+      renderProducts();
+      if (activeProduct && document.getElementById('order-modal').classList.contains('open')) {
+        const updated = getProductsMap()[activeProduct.id];
+        if (updated) {
+          activeProduct = { ...updated, id: activeProduct.id };
+          renderModalVariants();
+          renderModalPayments();
+          updateSelectedSummary();
+        }
+      }
+      refreshIcons();
+    }
+
+    function loadLocalData() {
+      const saved = safeGetStorage(STORAGE_KEY_DATA);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed && (parsed.products || parsed.games)) {
+            appData = parsed;
+            return;
+          }
+        } catch (e) {}
+      }
+      appData = getDefaultData();
+    }
+
+    function initDataSync() {
+      const cfg = getActiveConfig();
+      if (cfg && window.firebase) {
+        try {
+          if (!firebase.apps.length) firebase.initializeApp(cfg);
+          const db = firebase.database();
+          updateSyncStatus(false, 'Menyambung...');
+          db.ref(DB_ROOT).on('value', snapshot => {
+            const val = snapshot.val();
+            if (val && (val.products || val.games || val.settings)) {
+              appData = {
+                settings: { ...getDefaultData().settings, ...(val.settings || {}) },
+                categories: Array.isArray(val.categories) ? val.categories : Object.values(val.categories || getDefaultData().categories),
+                products: val.products || val.games || {}
+              };
+              safeSetStorage(STORAGE_KEY_DATA, JSON.stringify(appData));
+              updateSyncStatus(true, 'Live Firebase');
+              renderAll();
+            } else {
+              loadLocalData();
+              updateSyncStatus(true, 'Firebase Siap');
+              renderAll();
+            }
+          }, err => {
+            console.warn('Firebase error:', err);
+            loadLocalData();
+            updateSyncStatus(false, 'Mode Lokal');
+            renderAll();
+          });
+          return;
+        } catch (err) {
+          console.warn('Firebase init failed:', err);
+        }
+      }
+
+      loadLocalData();
+      updateSyncStatus(false, 'Mode Lokal');
+      renderAll();
+
+      window.addEventListener('storage', e => {
+        if (e.key === STORAGE_KEY_DATA && e.newValue) {
+          try {
+            appData = JSON.parse(e.newValue);
+            renderAll();
+            showToast('Data diperbarui dari Admin Panel!', 'success');
+          } catch (err) {}
+        }
+      });
+    }
+
+    function initParticles() {
+      const canvas = document.getElementById('particle-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let width = 0, height = 0, dpr = 1;
+      let particles = [];
+      let ripples = [];
+      const pointer = { x: null, y: null, radius: 130 };
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        createParticles();
+      }
+
+      function createParticles() {
+        const count = Math.min(Math.max(Math.floor((width * height) / 18000), 26), 85);
+        particles = [];
+        for (let i = 0; i < count; i++) {
+          const isAccent = Math.random() > 0.45;
+          particles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.45,
+            vy: (Math.random() - 0.5) * 0.45,
+            r: Math.random() * 2.2 + 1,
+            color: isAccent ? '56, 189, 248' : '139, 92, 246',
+            alpha: Math.random() * 0.5 + 0.25
+          });
+        }
+      }
+
+      window.addEventListener('resize', resize);
+      window.addEventListener('mousemove', e => { pointer.x = e.clientX; pointer.y = e.clientY; });
+      window.addEventListener('mouseleave', () => { pointer.x = null; pointer.y = null; });
+      window.addEventListener('touchmove', e => {
+        if (e.touches && e.touches[0]) { pointer.x = e.touches[0].clientX; pointer.y = e.touches[0].clientY; }
+      }, { passive: true });
+      window.addEventListener('click', e => {
+        ripples.push({ x: e.clientX, y: e.clientY, r: 6, alpha: 0.45 });
+        for (const p of particles) {
+          const dx = p.x - e.clientX;
+          const dy = p.y - e.clientY;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 140 && dist > 0) {
+            const force = (140 - dist) / 140;
+            p.vx += (dx / dist) * force * 2.2;
+            p.vy += (dy / dist) * force * 2.2;
+          }
+        }
+      });
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.r += 3.6;
+          rp.alpha -= 0.012;
+          if (rp.alpha <= 0) { ripples.splice(i, 1); continue; }
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(56, 189, 248, ${rp.alpha})`;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.992;
+          p.vy *= 0.992;
+          if (Math.hypot(p.vx, p.vy) < 0.15) {
+            p.vx += (Math.random() - 0.5) * 0.03;
+            p.vy += (Math.random() - 0.5) * 0.03;
+          }
+          if (p.x < -10) p.x = width + 10;
+          if (p.x > width + 10) p.x = -10;
+          if (p.y < -10) p.y = height + 10;
+          if (p.y > height + 10) p.y = -10;
+
+          if (pointer.x !== null && pointer.y !== null) {
+            const dx = p.x - pointer.x;
+            const dy = p.y - pointer.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < pointer.radius && dist > 0) {
+              const force = (pointer.radius - dist) / pointer.radius;
+              p.x += (dx / dist) * force * 1.4;
+              p.y += (dy / dist) * force * 1.4;
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(pointer.x, pointer.y);
+              ctx.strokeStyle = `rgba(56, 189, 248, ${force * 0.28})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${p.color}, ${p.alpha})`;
+          ctx.fill();
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const q = particles[j];
+            const dist = Math.hypot(p.x - q.x, p.y - q.y);
+            if (dist < 115) {
+              const alpha = (1 - dist / 115) * 0.16;
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.strokeStyle = `rgba(148, 163, 184, ${alpha})`;
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(animate);
+      }
+
+      resize();
+      animate();
+    }
+
+    function initScrollReveal() {
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initParticles();
+      initScrollReveal();
+      initDataSync();
+
+      document.getElementById('search-input').addEventListener('input', e => {
+        searchQuery = e.target.value;
+        renderProducts();
+      });
+
+      document.getElementById('btn-reset-filter').addEventListener('click', () => {
+        selectedCategory = 'ALL';
+        searchQuery = '';
+        document.getElementById('search-input').value = '';
+        renderCategories();
+        renderProducts();
+      });
+
+      const mobileMenu = document.getElementById('mobile-menu');
+      document.getElementById('btn-mobile-menu').addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+      document.querySelectorAll('.mobile-nav-link').forEach(a => a.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+
+      document.querySelectorAll('.faq-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const body = btn.nextElementSibling;
+          const icon = btn.querySelector('svg');
+          const isHidden = body.classList.contains('hidden');
+          body.classList.toggle('hidden', !isHidden);
+          if (icon) icon.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+        });
+      });
+
+      document.getElementById('btn-cs-wa').addEventListener('click', openGeneralWA);
+      document.getElementById('btn-footer-wa').addEventListener('click', openGeneralWA);
+      document.getElementById('floating-wa').addEventListener('click', openGeneralWA);
+      document.getElementById('btn-order-wa').addEventListener('click', orderViaWhatsApp);
+
+      document.getElementById('btn-close-modal').addEventListener('click', closeOrderModal);
+      document.getElementById('order-modal').addEventListener('click', e => { if (e.target.id === 'order-modal') closeOrderModal(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOrderModal(); });
+    });
+  </script>
+</body>
+</html>

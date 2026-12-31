@@ -240,6 +240,79 @@
       50% { box-shadow: 0 0 0 14px rgba(34, 197, 94, 0); }
     }
     .wa-float { animation: softPulse 2.4s ease-in-out infinite; }
+
+    /* === TAMBAHAN: TEMA TERANG (LIGHT MODE) === */
+    body, header, .glass, .glass-strong, .variant-item, footer, input {
+      transition: background-color 0.28s ease, color 0.28s ease, border-color 0.28s ease;
+    }
+
+    body.light-theme {
+      color: #0f172a;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% -10%, rgba(56, 189, 248, 0.22), transparent 60%),
+        radial-gradient(ellipse 70% 45% at 85% 10%, rgba(139, 92, 246, 0.16), transparent 55%),
+        #f1f5f9;
+    }
+
+    body.light-theme #particle-canvas {
+      opacity: 0.45;
+    }
+
+    body.light-theme .glass {
+      background: rgba(255, 255, 255, 0.78);
+      border-color: rgba(15, 23, 42, 0.1);
+      box-shadow: 0 10px 30px -15px rgba(15, 23, 42, 0.12);
+    }
+
+    body.light-theme .glass-strong {
+      background: rgba(255, 255, 255, 0.92);
+      border-color: rgba(15, 23, 42, 0.1);
+    }
+
+    body.light-theme .text-white { color: #0f172a !important; }
+    body.light-theme .text-slate-200 { color: #1e293b !important; }
+    body.light-theme .text-slate-300,
+    body.light-theme .text-slate-300\/90 { color: #334155 !important; }
+    body.light-theme .text-slate-400 { color: #475569 !important; }
+
+    /* Biarkan teks di atas tombol/badge berwarna tetap putih */
+    body.light-theme .btn-primary,
+    body.light-theme .cat-pill.bg-gradient-to-r,
+    body.light-theme #announcement-bar,
+    body.light-theme .bg-rose-500,
+    body.light-theme .bg-rose-500\/90 {
+      color: #ffffff !important;
+    }
+
+    body.light-theme .bg-slate-900\/90,
+    body.light-theme .bg-slate-900\/70,
+    body.light-theme .bg-slate-900\/60,
+    body.light-theme .bg-slate-800\/70,
+    body.light-theme .bg-slate-800\/80,
+    body.light-theme .bg-slate-950\/95,
+    body.light-theme .bg-slate-950\/70 {
+      background-color: rgba(241, 245, 249, 0.92) !important;
+      border-color: rgba(15, 23, 42, 0.12) !important;
+    }
+
+    body.light-theme .border-white\/10 {
+      border-color: rgba(15, 23, 42, 0.1) !important;
+    }
+
+    body.light-theme .variant-item.selected {
+      background-color: rgba(56, 189, 248, 0.14);
+    }
+
+    body.light-theme #btn-theme-toggle {
+      background: rgba(15, 23, 42, 0.06);
+      border-color: rgba(15, 23, 42, 0.14);
+      color: #0f172a;
+    }
+
+    body.light-theme .placeholder-slate-400::placeholder,
+    body.light-theme .placeholder-slate-500::placeholder {
+      color: #64748b !important;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-sky-500/30 selection:text-white">
@@ -285,6 +358,15 @@
             <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
             <span id="sync-label">Memuat...</span>
           </div>
+          <button
+            id="btn-theme-toggle"
+            type="button"
+            aria-label="Ganti tema terang atau gelap"
+            title="Ganti Tema"
+            class="p-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-amber-300 transition active:scale-95"
+          >
+            <i id="theme-icon" data-lucide="sun" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          </button>
           <button id="btn-cs-wa" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition active:scale-95 shadow-lg shadow-emerald-500/20">
             <i data-lucide="message-circle" class="w-4 h-4"></i>
             <span class="hidden sm:inline">Chat CS</span>
@@ -1550,6 +1632,38 @@
       document.getElementById('order-modal').addEventListener('click', e => { if (e.target.id === 'order-modal') closeOrderModal(); });
       document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOrderModal(); });
     });
+  </script>
+  <script>
+    (function () {
+      const THEME_KEY = 'fazstore_theme';
+      const btn = document.getElementById('btn-theme-toggle');
+
+      function applyTheme(mode) {
+        const isLight = mode === 'light';
+        document.body.classList.toggle('light-theme', isLight);
+        const icon = document.getElementById('theme-icon');
+        if (icon) {
+          icon.setAttribute('data-lucide', isLight ? 'moon' : 'sun');
+          icon.classList.toggle('text-amber-300', !isLight);
+          icon.classList.toggle('text-indigo-600', isLight);
+        }
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+        try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
+      }
+
+      let saved = 'dark';
+      try { saved = localStorage.getItem(THEME_KEY) || 'dark'; } catch (e) {}
+      applyTheme(saved);
+
+      if (btn) {
+        btn.addEventListener('click', () => {
+          const next = document.body.classList.contains('light-theme') ? 'dark' : 'light';
+          applyTheme(next);
+        });
+      }
+    })();
   </script>
 </body>
 </html>
